@@ -1,0 +1,23 @@
+{
+  "name": "v1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "axios": "^1.13.6",
+    "nuxt": "^4.4.2",
+    "papaparse": "^5.5.3",
+    "vue": "^3.5.30",
+    "vue-router": "^5.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "nuxt-quasar-ui": "^3.0.1"
+  }
+}
