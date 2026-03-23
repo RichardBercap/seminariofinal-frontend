@@ -3,6 +3,15 @@ export default defineNuxtConfig({
   modules: [
     'nuxt-quasar-ui'
   ],
+  quasar: {
+    plugins: [
+      'Dialog',
+      'Notify'
+    ],
+    config: {
+      // Opcional: configuraciones globales
+    }
+  },
   
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
