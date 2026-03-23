@@ -60,9 +60,7 @@ const columnas = [
   { name: 'actions', label: 'Acciones', align: 'center' }
 ]
 
-// --- OPERACIONES CRUD ---
 
-// 1. LISTAR (READ)
 const obtenerCarreras = async () => {
   loading.value = true
   try {
@@ -76,7 +74,7 @@ const obtenerCarreras = async () => {
   }
 }
 
-// 2. CREAR / ACTUALIZAR (CREATE / UPDATE)
+
 const guardarCarrera = async () => {
   const url = editandoId.value 
     ? `${config.public.apiBase}/careers/${editandoId.value}/` 
@@ -92,13 +90,13 @@ const guardarCarrera = async () => {
     })
     mostrarDialogo.value = false
     resetForm()
-    obtenerCarreras() // Refrescar lista
+    obtenerCarreras() 
   } catch (e) {
     alert("Error al guardar")
   }
 }
 
-// 3. ELIMINAR (DELETE)
+
 const eliminarCarrera = async (id) => {
   if (!confirm("¿Seguro que quieres eliminar?")) return
   try {
@@ -125,6 +123,6 @@ const resetForm = () => {
   form.state = true
 }
 
-// Cargar datos al entrar
+
 onMounted(() => obtenerCarreras())
 </script>

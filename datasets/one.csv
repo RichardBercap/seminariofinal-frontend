@@ -1,11 +1,11 @@
-Nombre;Apellido;Genero;Nacionalidad;Codigo_Estudiante;Estado_Civil;Edad
-Juan;Ramírez Sánchez;Masculino;Boliviana;UMSA-2019-68040;Soltero;21
-Javier;Pérez Cruz;Masculino;Boliviana;UMSA-2025-58086;Casado;21
-Pedro;Flores López;Masculino;Boliviana;UMSA-2019-33204;Soltero;33
-Ana;Cruz Torres;Femenino;Boliviana;UMSA-2023-57022;Soltero;28
-Fernando;Ramírez Vargas;Masculino;Boliviana;UMSA-2023-13676;Soltero;24
-María;Gonzales Morales;Femenino;Boliviana;UMSA-2021-41592;Soltero;22
-Sofía;Torres Ortiz;Femenino;Boliviana;UMSA-2024-72910;Soltero;19
-Carlos;Aguilar Herrera;Masculino;Boliviana;UMSA-2020-18463;Soltero;23
-Lucía;Vargas Mendoza;Femenino;Peruana;UMSA-2022-94751;Soltero;20
-Diego;Rodríguez Castro;Masculino;Boliviana;UMSA-2023-30517;Unión libre;25
+name;lastname;gender;nationality;student_code;marital_status;age;id_career;who_pays;
+Juan;Ramírez Sánchez;Masculino;Boliviana;UMSA-2019-68040;Soltero;21;1;Padres;
+Javier;Pérez Cruz;Masculino;Boliviana;UMSA-2025-58086;Casado;21;1;Propio;
+Pedro;Flores López;Masculino;Boliviana;UMSA-2019-33204;Soltero;33;1;Padres;
+Ana;Cruz Torres;Femenino;Boliviana;UMSA-2023-57022;Soltero;28;1;Beca;
+Fernando;Ramírez Vargas;Masculino;Boliviana;UMSA-2023-13676;Soltero;24;1;Padres;
+María;Gonzales Morales;Femenino;Boliviana;UMSA-2021-41592;Soltero;22;1;Propio;
+Sofía;Torres Ortiz;Femenino;Boliviana;UMSA-2024-72910;Soltero;19;1;Padres;
+Carlos;Aguilar Herrera;Masculino;Boliviana;UMSA-2020-18463;Soltero;23;1;Propio;
+Lucía;Vargas Mendoza;Femenino;Peruana;UMSA-2022-94751;Soltero;20;1;Beca;
+Diego;Rodríguez Castro;Masculino;Boliviana;UMSA-2023-30517;Unión libre;25;1;Padres;

@@ -1,60 +1,135 @@
 <template>
   <q-dialog :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)" persistent>
-    <q-card style="min-width: 450px">
-      <q-card-section class="row items-center">
-        <div class="text-h6">Nuevo Dataset</div>
+    <q-card style="min-width: 600px; max-width: 90vw;">
+      <q-card-section class="row items-center q-pb-none">
+        <div class="text-h6">Asistente de Importación</div>
         <q-space />
-        <q-btn icon="close" flat round dense v-close-popup />
+        <q-btn icon="close" flat round dense v-close-popup @click="resetWizard" />
+      </q-card-section>
+
+      <q-card-section>
+        <q-stepper
+          v-model="step"
+          header-nav
+          ref="stepper"
+          color="primary"
+          animated
+          flat
+        >
+          <q-step
+            :name="1"
+            title="Cargar CSV"
+            icon="settings"
+            :done="step > 1"
+          >
+            <q-file
+              v-model="fileInput"
+              label="Selecciona o arrastra el archivo CSV"
+              outlined
+              dense
+              accept=".csv"
+              @update:model-value="processCSV"
+            >
+              <template v-slot:prepend>
+                <q-icon name="cloud_upload" />
+              </template>
+            </q-file>
+
+            <div v-if="parsedData.length > 0" class="q-mt-md">
+  <div class="text-subtitle2 q-mb-xs text-grey-8">Vista previa de datos importados:</div>
+  
+  <q-table
+    :rows="parsedData.slice(0, 5)" 
+    :columns="dynamicColumns"
+    flat
+    bordered
+    dense
+    binary-state-sort
+    hide-pagination
+    style="max-height: 250px"
+  >
+    <template v-slot:body-cell="props">
+      <q-td :props="props">
+        <template v-if="props.value !== undefined && props.value !== null && props.value !== ''">
+          {{ props.value }}
+        </template>
+        <template v-else>
+          <q-badge color="orange-2" text-color="orange-9" label="No disponible" outline />
+        </template>
+      </q-td>
+    </template>
+
+    <template v-slot:bottom>
+      <div class="text-caption text-italic">
+        Mostrando las primeras 5 filas de {{ parsedData.length }} totales.
+      </div>
+    </template>
+  </q-table>
+</div>
+          </q-step>
+
+          <q-step
+            :name="2"
+            title="Detalles"
+            icon="assignment"
+            :done="step > 2"
+          >
+            <div class="q-gutter-y-md">
+              <q-input 
+                v-model="form.name" 
+                label="Nombre del Dataset" 
+                outlined 
+                dense 
+                :rules="[val => !!val || 'El nombre es obligatorio']"
+              />
+              
+              <q-select 
+                v-model="form.type" 
+                :options="['Estudiantes', 'Notas']" 
+                label="Tipo de Dataset" 
+                outlined 
+                dense 
+              />
+
+              <q-input 
+                v-model="form.description" 
+                label="Descripción" 
+                type="textarea" 
+                outlined 
+                dense 
+                rows="3"
+              />
+            </div>
+          </q-step>
+        </q-stepper>
       </q-card-section>
 
       <q-separator />
 
-      <q-card-section class="q-gutter-md">
-        <q-input v-model="form.name" label="Nombre del Dataset" outlined dense />
-        
-        <q-select 
-          v-model="form.type" 
-          :options="['Entrenamiento', 'Validación', 'Prueba']" 
-          label="Tipo" 
-          outlined 
-          dense 
-        />
-
-        <q-input 
-          v-model="form.description" 
-          label="Descripción" 
-          type="textarea" 
-          outlined 
-          dense 
-          rows="3"
-        />
-
-        <q-file
-          v-model="fileInput"
-          label="Seleccionar o arrastrar CSV"
-          outlined
-          dense
-          accept=".csv"
-          @update:model-value="handleFileUpload"
-        >
-          <template v-slot:prepend>
-            <q-icon name="cloud_upload" />
-          </template>
-        </q-file>
-
-        <div v-if="form.data.length > 0" class="text-caption text-weight-bold text-positive">
-          <q-icon name="check" /> {{ form.data.length }} filas procesadas.
-        </div>
-      </q-card-section>
-
-      <q-card-actions align="right" class="q-pb-md q-pr-md">
-        <q-btn flat label="Cancelar" color="grey-7" v-close-popup />
+      <q-card-actions align="right" class="q-pa-md">
         <q-btn 
-          label="Subir Dataset" 
+          v-if="step > 1" 
+          flat 
           color="primary" 
-          :loading="submitting"
-          :disable="!isFormValid"
-          @click="submitForm" 
+          @click="$refs.stepper.previous()" 
+          label="Atrás" 
+        />
+        
+        <q-btn 
+          v-if="step === 1"
+          color="primary" 
+          @click="$refs.stepper.next()" 
+          label="Siguiente" 
+          :disable="parsedData.length === 0"
+        />
+
+        <q-btn 
+          v-if="step === 2"
+          color="positive" 
+          @click="saveDataset" 
+          label="Finalizar y Enviar" 
+          :loading="loading"
+          :disable="!form.name || !form.type"
         />
       </q-card-actions>
     </q-card>
@@ -62,36 +137,36 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive } from 'vue'
 import Papa from 'papaparse'
 import axios from 'axios'
+import { useQuasar } from 'quasar'
 
 const props = defineProps({
   modelValue: Boolean
 })
+const config = useRuntimeConfig()
 
 const emit = defineEmits(['update:modelValue', 'created'])
+const $q = useQuasar()
 
-// Estado local
-const submitting = ref(false)
+// Estado
+const step = ref(1)
+const loading = ref(false)
 const fileInput = ref(null)
+const parsedData = ref([])
 const token = useCookie('auth_token')
 
 const form = reactive({
   name: '',
   type: '',
-  description: '',
-  data: []
+  description: ''
 })
 
-const isFormValid = computed(() => {
-  return form.name && form.type && form.data.length > 0
-})
-
-// Procesar CSV a Array de Objetos
-const handleFileUpload = (file) => {
+// Función para procesar CSV
+const processCSV = (file) => {
   if (!file) {
-    form.data = []
+    parsedData.value = []
     return
   }
 
@@ -99,34 +174,52 @@ const handleFileUpload = (file) => {
     header: true,
     skipEmptyLines: true,
     complete: (results) => {
-      form.data = results.data
+      parsedData.value = results.data // Aquí ya es el array de objetos
+      $q.notify({
+        color: 'positive',
+        message: `Se procesaron ${results.data.length} filas`,
+        icon: 'check'
+      })
+    },
+    error: (err) => {
+      $q.notify({ color: 'negative', message: 'Error al procesar el archivo' })
     }
   })
 }
 
 // Enviar al servidor
-const submitForm = async () => {
-  submitting.value = true
+const saveDataset = async () => {
+  loading.value = true
   try {
-    await axios.post('http://tu-api.com/datasets/', form, {
+    // Unimos los metadatos con el array de objetos procesado
+    const payload = {
+      ...form,
+      content: parsedData.value
+    }
+
+    await axios.post(`${config.public.apiBase}/datasets/`, payload, {
       headers: { Authorization: `Bearer ${token.value}` }
     })
-    
-    emit('created') // Avisar al padre para recargar la tabla
-    emit('update:modelValue', false) // Cerrar modal
-    resetForm()
+
+    //$q.notify({ color: 'positive', message: 'Dataset creado exitosamente' })
+    emit('created')
+    emit('update:modelValue', false)
+    resetWizard()
   } catch (error) {
-    console.error("Error al subir:", error)
+    alert("Error al enviar al servidor" )
+    console.error("Error al enviar al servidor:", error)
+    //$q.notify({ color: 'negative', message: 'Error al enviar al servidor' })
   } finally {
-    submitting.value = false
+    loading.value = false
   }
 }
 
-const resetForm = () => {
+const resetWizard = () => {
+  step.value = 1
+  parsedData.value = []
+  fileInput.value = null
   form.name = ''
   form.type = ''
   form.description = ''
-  form.data = []
-  fileInput.value = null
 }
 </script>
